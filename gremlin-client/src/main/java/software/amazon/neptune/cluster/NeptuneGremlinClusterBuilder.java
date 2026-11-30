@@ -192,6 +192,16 @@ public class NeptuneGremlinClusterBuilder {
         return this;
     }
 
+    /**
+     * If true, verify that the server certificate's hostname matches the host being connected to and fail the
+     * TLS handshake on a mismatch. Disabled by default. Has no effect when
+     * {@link #sslSkipCertValidation(boolean)} is enabled or when an {@link #sslContext(SslContext)} is supplied.
+     */
+    public NeptuneGremlinClusterBuilder sslHostnameVerification(final boolean sslHostnameVerification) {
+        innerBuilder.sslHostnameVerification(sslHostnameVerification);
+        return this;
+    }
+
     public NeptuneGremlinClusterBuilder minInProcessPerConnection(final int minInProcessPerConnection) {
         innerBuilder.minInProcessPerConnection(minInProcessPerConnection);
         return this;
