@@ -209,6 +209,30 @@ public class GetEndpointsFromNeptuneManagementApiTest {
     }
 
     @Test
+    public void shouldCloseNeptuneClientWhenRefreshFails() {
+        when(neptune.describeDBClusters(any(DescribeDbClustersRequest.class))).thenThrow(throttlingException());
+
+        try {
+            strategy.refreshClusterMetadata();
+            fail("Expected NeptuneException");
+        } catch (NeptuneException e) {
+            // expected
+        }
+
+        when(neptune.describeDBClusters(any(DescribeDbClustersRequest.class)))
+                .thenReturn(DescribeDbClustersResponse.builder().dbClusters(Collections.emptyList()).build());
+
+        try {
+            strategy.refreshClusterMetadata();
+            fail("Expected IllegalStateException");
+        } catch (IllegalStateException e) {
+            // expected
+        }
+
+        verify(neptune, times(2)).close();
+    }
+
+    @Test
     public void shouldBuildNeptuneClientWithSuppliedHttpClientBuilder() {
         SdkHttpClient.Builder<?> httpClientBuilder = mock(SdkHttpClient.Builder.class);
         when(httpClientBuilder.buildWithDefaults(any())).thenReturn(mock(SdkHttpClient.class));

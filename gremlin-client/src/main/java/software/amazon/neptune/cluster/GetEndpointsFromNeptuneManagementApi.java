@@ -135,8 +135,7 @@ class GetEndpointsFromNeptuneManagementApi implements ClusterEndpointsFetchStrat
 
     @Override
     public NeptuneClusterMetadata refreshClusterMetadata() {
-        try {
-            NeptuneClient neptune = neptuneClientSupplier.get();
+        try (NeptuneClient neptune = neptuneClientSupplier.get()) {
 
             DescribeDbClustersResponse describeDBClustersResult = neptune
                     .describeDBClusters(DescribeDbClustersRequest.builder().dbClusterIdentifier(clusterId).build());
@@ -200,8 +199,6 @@ class GetEndpointsFromNeptuneManagementApi implements ClusterEndpointsFetchStrat
                                                 .withAnnotations(annotations));
                             }
                     );
-
-            neptune.close();
 
             NeptuneClusterMetadata clusterMetadata = new NeptuneClusterMetadata()
                     .withInstances(instances)
