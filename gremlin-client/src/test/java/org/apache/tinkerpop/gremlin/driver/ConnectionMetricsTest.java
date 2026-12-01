@@ -72,6 +72,14 @@ public class ConnectionMetricsTest {
     }
 
     @Test
+    public void shouldReportZeroAverageWhenThereAreNoAttempts() {
+        EndpointConnectionMetrics metrics = new EndpointConnectionMetrics("address-1");
+
+        assertEquals(0.0, metrics.getAverageTimeToAcquireMillis(), 0.0);
+        assertTrue(metrics.toString(), metrics.toString().contains("avgMillis: 0.00"));
+    }
+
+    @Test
     public void shouldRecordOutcomesAgainstKnownAddressesOnly() {
         Map<String, EndpointConnectionMetrics> metrics = new HashMap<>();
         metrics.put("address-1", new EndpointConnectionMetrics("address-1"));

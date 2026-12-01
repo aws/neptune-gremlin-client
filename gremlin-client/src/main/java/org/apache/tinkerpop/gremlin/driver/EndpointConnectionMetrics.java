@@ -98,7 +98,11 @@ public class EndpointConnectionMetrics {
     }
 
     public double getAverageTimeToAcquireMillis(){
-        return (double)totalMillis/(double) getTotalAttempts();
+        long totalAttempts = getTotalAttempts();
+        if (totalAttempts == 0) {
+            return 0;
+        }
+        return (double)totalMillis/(double) totalAttempts;
     }
 
     private void updateTimings(long startMillis){
