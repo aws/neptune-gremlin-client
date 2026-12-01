@@ -234,7 +234,7 @@ public class GremlinClusterBuilder {
      * File location for a SSL Certificate Chain to use when SSL is enabled. If this value is not provided and
      * SSL is enabled, the default {@link TrustManager} will be used.
      *
-     * @deprecated As of release 3.2.10, replaced by {@link #trustStore}
+     * @deprecated As of release 3.2.10, replaced by {@link #trustStore} and has no effect in driver configuration
      */
     @Deprecated
     public GremlinClusterBuilder trustCertificateChainFile(final String certificateChainFile) {
@@ -255,7 +255,7 @@ public class GremlinClusterBuilder {
     /**
      * The X.509 certificate chain file in PEM format.
      *
-     * @deprecated As of release 3.2.10, replaced by {@link #keyStore}
+     * @deprecated As of release 3.2.10, replaced by {@link #keyStore} and has no effect in driver configuration
      */
     @Deprecated
     public GremlinClusterBuilder keyCertChainFile(final String keyCertChainFile) {
@@ -266,7 +266,7 @@ public class GremlinClusterBuilder {
     /**
      * The PKCS#8 private key file in PEM format.
      *
-     * @deprecated As of release 3.2.10, replaced by {@link #keyStore}
+     * @deprecated As of release 3.2.10, replaced by {@link #keyStore} and has no effect in driver configuration
      */
     @Deprecated
     public GremlinClusterBuilder keyFile(final String keyFile) {
@@ -277,7 +277,7 @@ public class GremlinClusterBuilder {
     /**
      * The password of the {@link #keyFile}, or {@code null} if it's not password-protected.
      *
-     * @deprecated As of release 3.2.10, replaced by {@link #keyStorePassword}
+     * @deprecated As of release 3.2.10, replaced by {@link #keyStorePassword} and has no effect in driver configuration
      */
     @Deprecated
     public GremlinClusterBuilder keyPassword(final String keyPassword) {
