@@ -12,7 +12,7 @@ As of release 3.1.0, the Neptune Gremlin Client is built with and without depend
 
 ## Support for AWS SDK for Java 2.x
 
-Version 3.x of the Neptune Gremlin Client now supports the AWS SDK for Java 2.x. Methods that accept version 1.x objects such as `AWSCredentialsProvider` have been deprecated and will be removed ina future version.
+Version 3.x of the Neptune Gremlin Client now supports the AWS SDK for Java 2.x. Methods that accept version 1.x objects such as `AWSCredentialsProvider` have been deprecated and will be removed in a future version.
 
 ## Removing AWS SDK for Java 1.x
 
@@ -71,7 +71,7 @@ Without dependencies:
 <dependency>
     <groupId>software.amazon.neptune</groupId>
     <artifactId>gremlin-client</artifactId>
-    <version>4.0.3</version>
+    <version>4.0.5</version>
 </dependency>
 ```
 
@@ -81,7 +81,7 @@ With dependencies (uber-jar):
 <dependency>
     <groupId>software.amazon.neptune</groupId>
     <artifactId>gremlin-client</artifactId>
-    <version>4.0.3</version>
+    <version>4.0.5</version>
     <classifier>jar-with-dependencies</classifier>
 </dependency>
 ```
@@ -230,6 +230,8 @@ One important point to note is that with the Neptune Gremlin Client, all connect
 Old versions of the TinkerPop Gremlin Java client configured with a `minConnectionPoolSize` smaller than the `maxConnectionPoolSize` could sometimes appear to hang if they needed to add a new connection to the pool to handle an increase in traffic. If the thread used to schedule the creation of a new connection was already doing other work, it sometimes happened that the new connection would never be created, thereby blocking the client from sending any further requests. To mitigate this, we used to recommend configuring the client with `minConnectionPoolSize` equal to `maxConnectionPoolSize`, so that all connections in the pool were created eagerly.
 
 This issue has been addressed in newer versions of the TinkerPop Gremlin Java client (on which the Neptune Gremlin Client depends), so the former advice no longer applies. Consider setting `minConnectionPoolSize` (per endpoint) to accomodate your steady traffic, and `maxConnectionPoolSize` the peak in your traffic. The exact values will depend on your workload, and may require some experimentation. If in doubt, leave the builder to use the default values (`2` and `8` respectively).
+
+To have the client check that the hostname in the server's TLS certificate matches the endpoint it is connecting to, call `sslHostnameVerification(true)` on the `NeptuneGremlinClusterBuilder` (from version 4.0.5 onwards). The check is off by default. If you connect through a proxy or load balancer, the certificate must be valid for the proxy's hostname.
 
 If you are using the Neptune Gremlin Client in an AWS Lambda function, consider setting both `minConnectionPoolSize` and `maxConnectionPoolSize` to `1`. Because concurrent client requests to your Lambda functions are handled by different function instances running in separate execution contexts, there's no need to maintain a pool of connections to handle concurrent requests inside each function instance.
 
@@ -795,12 +797,12 @@ When you enable metrics, connection and request metrics will be written to the l
 ```
 INFO MetricsLogger - Connection metrics: [duration: 15346ms, totalConnectionAttempts:38368, endpoints: [db-1.abcdefghijklm.eu-west-2.neptune.amazonaws.com [total: 19184, succeeded: 19184, unavailable: 0, closing: 0, dead: 0, npe: 0, nha: 0, minMillis: 0, maxMillis: 2, avgMillis: 0.12], db-2.abcdefghijklm.eu-west-2.neptune.amazonaws.com [total: 19184, succeeded: 19184, unavailable: 0, closing: 0, dead: 0, npe: 0, nha: 0, minMillis: 0, maxMillis: 1, avgMillis: 0.12]]]
 
-INFO MetricsLogger - Request metrics: [duration: 15346ms, totalRequests:38368, endpoints: [db-1.abcdefghijklm.eu-west-2.neptune.amazonaws.com [count: 19184, ratePerSec: 1249.935, minMillis: 0, maxMillis: 16, avgMillis: 0.17], db-2.abcdefghijklm.eu-west-2.neptune.amazonaws.com [count: 19184, ratePerSec: 1249.935, minMillis: 0, maxMillis: 3, avgMillis: 0.17]] (dropped: 0, skipped: 0)]
+INFO MetricsLogger - Request metrics: [duration: 15346ms, totalRequests:38368, failed: 2, endpoints: [db-1.abcdefghijklm.eu-west-2.neptune.amazonaws.com [succeeded: 19183, failed: 1, ratePerSec: 1249.935, minMillis: 1, maxMillis: 16, avgMillis: 1.17, errors: [ResponseException: 1]], db-2.abcdefghijklm.eu-west-2.neptune.amazonaws.com [succeeded: 19183, failed: 1, ratePerSec: 1249.935, minMillis: 1, maxMillis: 3, avgMillis: 1.17, errors: [ResponseException: 1]]] (dropped: 0, skipped: 0)]
 ```
 
 Connection metrics capture the time taken to attempt to acquire a connection. Using the connection metrics, you can determine whether requests are using connections that are equally distributed across the database endpoints.
 
-Request metrics capture the average latencies for requests to each of the endpoints. Using the request metrics, you can determine whether some endpoints are returning responses more slowly than others.
+Request metrics capture the minimum, maximum and average latencies of the requests to each of the endpoints, including requests that failed, and count failed requests by exception type. Using the request metrics, you can determine whether some endpoints are returning responses more slowly than others.
 
 ### Scheduling metrics
 
