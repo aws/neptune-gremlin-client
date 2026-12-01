@@ -68,6 +68,7 @@ public class GremlinClusterBuilder {
     private List<String> sslEnabledProtocols = new ArrayList<>();
     private List<String> sslCipherSuites = new ArrayList<>();
     private boolean sslSkipCertValidation = false;
+    private boolean sslHostnameVerification = false;
     private SslContext sslContext = null;
     private Supplier<LoadBalancingStrategy> loadBalancingStrategy = LoadBalancingStrategy.RoundRobin::new;
     private AuthProperties authProps = new AuthProperties();
@@ -350,6 +351,16 @@ public class GremlinClusterBuilder {
      */
     public GremlinClusterBuilder sslSkipCertValidation(final boolean sslSkipCertValidation) {
         this.sslSkipCertValidation = sslSkipCertValidation;
+        return this;
+    }
+
+    /**
+     * If true, verify that the server certificate's hostname matches the host being connected to and fail the
+     * TLS handshake on a mismatch. Disabled by default. Has no effect when
+     * {@link #sslSkipCertValidation(boolean)} is enabled or when an {@link #sslContext(SslContext)} is supplied.
+     */
+    public GremlinClusterBuilder sslHostnameVerification(final boolean sslHostnameVerification) {
+        this.sslHostnameVerification = sslHostnameVerification;
         return this;
     }
 
@@ -663,6 +674,7 @@ public class GremlinClusterBuilder {
                     .maxSimultaneousUsagePerConnection(maxSimultaneousUsagePerConnection)
                     .minInProcessPerConnection(minInProcessPerConnection)
                     .sslSkipCertValidation(sslSkipCertValidation)
+                    .sslHostnameVerification(sslHostnameVerification)
                     .sslCipherSuites(sslCipherSuites)
                     .sslEnabledProtocols(sslEnabledProtocols)
                     .keyStoreType(keyStoreType)
