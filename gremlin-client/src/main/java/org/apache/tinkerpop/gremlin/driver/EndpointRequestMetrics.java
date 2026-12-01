@@ -33,11 +33,12 @@ public class EndpointRequestMetrics {
     }
 
     public void update(long duration, Throwable e) {
+        boolean isFirstRequest = successCount + errorCount == 0;
         totalDurationMillis += duration;
         if (duration > maxMillis) {
             maxMillis = duration;
         }
-        if (duration < minMillis) {
+        if (isFirstRequest || duration < minMillis) {
             minMillis = duration;
         }
         if (e == null) {
@@ -76,8 +77,15 @@ public class EndpointRequestMetrics {
 
     }
 
+    /**
+     * The average latency of all requests, successful or not, or 0 if there have been no requests.
+     */
     public double getAverageLatencyMillis() {
-        return (double) totalDurationMillis / (double) successCount;
+        long requestCount = successCount + errorCount;
+        if (requestCount == 0) {
+            return 0;
+        }
+        return (double) totalDurationMillis / (double) requestCount;
     }
 
     public long getMinLatencyMillis() {

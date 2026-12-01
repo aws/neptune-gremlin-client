@@ -40,6 +40,47 @@ public class RequestMetricsTest {
     }
 
     @Test
+    public void shouldTrackShortestLatency() {
+        EndpointRequestMetrics metrics = new EndpointRequestMetrics("address-1");
+
+        metrics.update(20, null);
+        metrics.update(10, null);
+        metrics.update(30, new TimeoutException());
+
+        assertEquals(10, metrics.getMinLatencyMillis());
+    }
+
+    @Test
+    public void shouldAverageLatencyOverAllRequests() {
+        EndpointRequestMetrics metrics = new EndpointRequestMetrics("address-1");
+
+        metrics.update(10, null);
+        metrics.update(20, null);
+        metrics.update(60, new TimeoutException());
+
+        assertEquals(30.0, metrics.getAverageLatencyMillis(), 0.001);
+    }
+
+    @Test
+    public void shouldAverageLatencyWhenEveryRequestFailed() {
+        EndpointRequestMetrics metrics = new EndpointRequestMetrics("address-1");
+
+        metrics.update(40, new TimeoutException());
+
+        assertEquals(40.0, metrics.getAverageLatencyMillis(), 0.001);
+        assertTrue(metrics.toString(), metrics.toString().contains("avgMillis: 40.00"));
+    }
+
+    @Test
+    public void shouldReportZeroLatencyWhenThereAreNoRequests() {
+        EndpointRequestMetrics metrics = new EndpointRequestMetrics("address-1");
+
+        assertEquals(0, metrics.getMinLatencyMillis());
+        assertEquals(0, metrics.getMaxLatencyMillis());
+        assertEquals(0.0, metrics.getAverageLatencyMillis(), 0.0);
+    }
+
+    @Test
     public void shouldGroupErrorsByExceptionClass() {
         EndpointRequestMetrics metrics = new EndpointRequestMetrics("address-1");
 

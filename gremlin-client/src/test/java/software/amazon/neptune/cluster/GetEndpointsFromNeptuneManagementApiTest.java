@@ -16,7 +16,10 @@ import org.apache.tinkerpop.gremlin.driver.EndpointCollection;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.awscore.exception.AwsErrorDetails;
+import software.amazon.awssdk.http.SdkHttpClient;
 import software.amazon.awssdk.services.neptune.NeptuneClient;
 import software.amazon.awssdk.services.neptune.model.*;
 
@@ -203,6 +206,47 @@ public class GetEndpointsFromNeptuneManagementApiTest {
 
         assertEquals(Collections.singletonList("instance-1.example.com"), addresses(endpoints.get(EndpointsType.Primary)));
         assertEquals(Collections.singletonList("instance-2.example.com"), addresses(endpoints.get(EndpointsType.ReadReplicas)));
+    }
+
+    @Test
+    public void shouldCloseNeptuneClientWhenRefreshFails() {
+        when(neptune.describeDBClusters(any(DescribeDbClustersRequest.class))).thenThrow(throttlingException());
+
+        try {
+            strategy.refreshClusterMetadata();
+            fail("Expected NeptuneException");
+        } catch (NeptuneException e) {
+            // expected
+        }
+
+        when(neptune.describeDBClusters(any(DescribeDbClustersRequest.class)))
+                .thenReturn(DescribeDbClustersResponse.builder().dbClusters(Collections.emptyList()).build());
+
+        try {
+            strategy.refreshClusterMetadata();
+            fail("Expected IllegalStateException");
+        } catch (IllegalStateException e) {
+            // expected
+        }
+
+        verify(neptune, times(2)).close();
+    }
+
+    @Test
+    public void shouldBuildNeptuneClientWithSuppliedHttpClientBuilder() {
+        SdkHttpClient.Builder<?> httpClientBuilder = mock(SdkHttpClient.Builder.class);
+        when(httpClientBuilder.buildWithDefaults(any())).thenReturn(mock(SdkHttpClient.class));
+
+        GetEndpointsFromNeptuneManagementApi configured = new GetEndpointsFromNeptuneManagementApi(
+                CLUSTER_ID,
+                "us-east-1",
+                StaticCredentialsProvider.create(AwsBasicCredentials.create("AKIDEXAMPLE", "secret")),
+                null,
+                httpClientBuilder);
+
+        try (NeptuneClient client = configured.createNeptuneClient()) {
+            verify(httpClientBuilder).buildWithDefaults(any());
+        }
     }
 
     private void givenCluster(DBClusterMember... members) {

@@ -98,7 +98,11 @@ public class EndpointConnectionMetrics {
     }
 
     public double getAverageTimeToAcquireMillis(){
-        return (double)totalMillis/(double) getTotalAttempts();
+        long totalAttempts = getTotalAttempts();
+        if (totalAttempts == 0) {
+            return 0;
+        }
+        return (double)totalMillis/(double) totalAttempts;
     }
 
     private void updateTimings(long startMillis){
@@ -108,7 +112,8 @@ public class EndpointConnectionMetrics {
         if (duration > maxMillis){
             maxMillis = duration;
         }
-        if (duration < minMillis){
+        // The attempt being timed has already been counted
+        if (getTotalAttempts() == 1 || duration < minMillis){
             minMillis = duration;
         }
     }
