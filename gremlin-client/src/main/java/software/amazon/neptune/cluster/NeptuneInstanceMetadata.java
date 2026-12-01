@@ -53,6 +53,17 @@ public class NeptuneInstanceMetadata implements Endpoint {
         this.address = address;
     }
 
+    /**
+     * Sets the address of this endpoint. Equivalent to {@link #setAddress(String)}.
+     * <p>
+     * The {@code endpoint} property was renamed to {@code address} in release 2.0.0. This setter remains so that
+     * endpoint metadata JSON that still uses the {@code endpoint} property, such as the output of a
+     * neptune-endpoints-info-lambda deployed from a release earlier than 2.0.0, can still be read.
+     *
+     * @deprecated As of release 2.0.0, replaced by {@link #setAddress(String)}. This method will be removed in
+     * release 5.0.0. If you use the Lambda proxy to retrieve endpoints, deploy the neptune-endpoints-info-lambda
+     * from release 2.0.0 or later before upgrading to 5.0.0.
+     */
     @Deprecated
     public void setEndpoint(String endpoint) {
         this.address = endpoint;
