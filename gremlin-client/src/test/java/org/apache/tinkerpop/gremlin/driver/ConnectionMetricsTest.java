@@ -49,6 +49,18 @@ public class ConnectionMetricsTest {
     }
 
     @Test
+    public void shouldTrackShortestTimeToAcquire() {
+        EndpointConnectionMetrics metrics = new EndpointConnectionMetrics("address-1");
+
+        metrics.succeeded(System.currentTimeMillis() - 1000);
+        metrics.unavailable(System.currentTimeMillis() - 500);
+        metrics.succeeded(System.currentTimeMillis() - 2000);
+
+        long min = metrics.getMinTimeToAcquireMillis();
+        assertTrue("min was " + min, min >= 500 && min < 1000);
+    }
+
+    @Test
     public void shouldTrackLongestTimeToAcquire() {
         EndpointConnectionMetrics metrics = new EndpointConnectionMetrics("address-1");
 

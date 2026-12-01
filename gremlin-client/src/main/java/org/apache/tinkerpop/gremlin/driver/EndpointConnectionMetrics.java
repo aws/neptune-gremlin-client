@@ -108,7 +108,8 @@ public class EndpointConnectionMetrics {
         if (duration > maxMillis){
             maxMillis = duration;
         }
-        if (duration < minMillis){
+        // The attempt being timed has already been counted
+        if (getTotalAttempts() == 1 || duration < minMillis){
             minMillis = duration;
         }
     }

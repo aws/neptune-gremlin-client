@@ -33,11 +33,12 @@ public class EndpointRequestMetrics {
     }
 
     public void update(long duration, Throwable e) {
+        boolean isFirstRequest = successCount + errorCount == 0;
         totalDurationMillis += duration;
         if (duration > maxMillis) {
             maxMillis = duration;
         }
-        if (duration < minMillis) {
+        if (isFirstRequest || duration < minMillis) {
             minMillis = duration;
         }
         if (e == null) {

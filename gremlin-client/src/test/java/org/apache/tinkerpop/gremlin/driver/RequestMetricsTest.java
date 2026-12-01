@@ -40,6 +40,25 @@ public class RequestMetricsTest {
     }
 
     @Test
+    public void shouldTrackShortestLatency() {
+        EndpointRequestMetrics metrics = new EndpointRequestMetrics("address-1");
+
+        metrics.update(20, null);
+        metrics.update(10, null);
+        metrics.update(30, new TimeoutException());
+
+        assertEquals(10, metrics.getMinLatencyMillis());
+    }
+
+    @Test
+    public void shouldReportZeroLatencyWhenThereAreNoRequests() {
+        EndpointRequestMetrics metrics = new EndpointRequestMetrics("address-1");
+
+        assertEquals(0, metrics.getMinLatencyMillis());
+        assertEquals(0, metrics.getMaxLatencyMillis());
+    }
+
+    @Test
     public void shouldGroupErrorsByExceptionClass() {
         EndpointRequestMetrics metrics = new EndpointRequestMetrics("address-1");
 
