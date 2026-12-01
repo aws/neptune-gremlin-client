@@ -98,9 +98,16 @@ class GetEndpointsFromLambdaProxy implements ClusterEndpointsFetchStrategy, Clus
                                         AwsCredentialsProvider credentials,
                                         ClientOverrideConfiguration clientOverrideConfiguration,
                                         SdkHttpClient.Builder<?> httpClientBuilder) {
+        this(lambdaName, createLambdaClient(region, iamProfile, credentials, clientOverrideConfiguration, httpClientBuilder));
+    }
+
+    /**
+     * Uses the supplied {@link LambdaClient} instead of building one from configuration. For testing.
+     */
+    GetEndpointsFromLambdaProxy(String lambdaName, LambdaClient lambdaClient) {
         this.innerStrategy = new CommonClusterEndpointsFetchStrategy(this);
         this.lambdaName = lambdaName;
-        this.lambdaClient = createLambdaClient(region, iamProfile, credentials, clientOverrideConfiguration, httpClientBuilder);
+        this.lambdaClient = lambdaClient;
         this.retryConfig = new RetryConfigBuilder()
                 .retryOnSpecificExceptions(TooManyRequestsException.class, TimeoutException.class)
                 .withMaxNumberOfTries(5)
@@ -185,7 +192,7 @@ class GetEndpointsFromLambdaProxy implements ClusterEndpointsFetchStrategy, Clus
         return (refreshTime == now);
     }
 
-    private LambdaClient createLambdaClient(String region, String iamProfile, AwsCredentialsProvider credentials, ClientOverrideConfiguration clientConfiguration, SdkHttpClient.Builder<?> httpClientBuilder) {
+    private static LambdaClient createLambdaClient(String region, String iamProfile, AwsCredentialsProvider credentials, ClientOverrideConfiguration clientConfiguration, SdkHttpClient.Builder<?> httpClientBuilder) {
 
         LambdaClientBuilder builder = LambdaClient.builder();
 
