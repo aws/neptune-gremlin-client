@@ -22,7 +22,7 @@
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <javac.target>17</javac.target>
-        <aws.sdk.version>2.41.20</aws.sdk.version>
+        <aws.sdk.version>2.59.14</aws.sdk.version>
         <gremlin.driver.version>3.7.8</gremlin.driver.version>
         <jackson.databind.version>2.18.12</jackson.databind.version>
         <sigv4.version>5.0.0</sigv4.version>
