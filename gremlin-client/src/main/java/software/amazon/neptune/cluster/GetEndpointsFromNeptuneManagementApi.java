@@ -28,6 +28,7 @@ import software.amazon.utils.RegionUtils;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 class GetEndpointsFromNeptuneManagementApi implements ClusterEndpointsFetchStrategy, ClusterMetadataSupplier {
@@ -44,6 +45,7 @@ class GetEndpointsFromNeptuneManagementApi implements ClusterEndpointsFetchStrat
     private final AtomicReference<NeptuneClusterMetadata> cachedClusterMetadata = new AtomicReference<>();
     private final ClientOverrideConfiguration clientConfiguration;
     private final SdkHttpClient.Builder<?> httpClientBuilder;
+    private final Supplier<NeptuneClient> neptuneClientSupplier;
 
     GetEndpointsFromNeptuneManagementApi(String clusterId) {
         this(clusterId, RegionUtils.getCurrentRegionName());
@@ -91,31 +93,50 @@ class GetEndpointsFromNeptuneManagementApi implements ClusterEndpointsFetchStrat
         this.credentials = credentials;
         this.clientConfiguration = clientConfiguration;
         this.httpClientBuilder = httpClientBuilder;
+        this.neptuneClientSupplier = this::createNeptuneClient;
+    }
+
+    /**
+     * Uses the supplied {@link NeptuneClient}s instead of building them from configuration. For testing.
+     */
+    GetEndpointsFromNeptuneManagementApi(String clusterId, Supplier<NeptuneClient> neptuneClientSupplier) {
+        this.innerStrategy = new CommonClusterEndpointsFetchStrategy(this);
+        this.clusterId = clusterId;
+        this.region = null;
+        this.iamProfile = IamAuthConfig.DEFAULT_PROFILE;
+        this.credentials = null;
+        this.clientConfiguration = null;
+        this.httpClientBuilder = null;
+        this.neptuneClientSupplier = neptuneClientSupplier;
+    }
+
+    NeptuneClient createNeptuneClient() {
+        NeptuneClientBuilder builder = NeptuneClient.builder();
+
+        if (clientConfiguration != null){
+            builder = builder.overrideConfiguration(clientConfiguration);
+        }
+        if (httpClientBuilder != null) {
+            builder = builder.httpClientBuilder(httpClientBuilder);
+        }
+
+        if (StringUtils.isNotEmpty(region)) {
+            builder = builder.region(Region.of(region));
+        }
+
+        if (credentials != null) {
+            builder = builder.credentialsProvider(credentials);
+        } else if (!iamProfile.equals(IamAuthConfig.DEFAULT_PROFILE)) {
+            builder = builder.credentialsProvider(ProfileCredentialsProvider.create(iamProfile));
+        }
+
+        return builder.build();
     }
 
     @Override
     public NeptuneClusterMetadata refreshClusterMetadata() {
         try {
-            NeptuneClientBuilder builder = NeptuneClient.builder();
-
-            if (clientConfiguration != null){
-                builder = builder.overrideConfiguration(clientConfiguration);
-            }
-            if (httpClientBuilder != null) {
-                builder = builder.httpClientBuilder(httpClientBuilder);
-            }
-
-            if (StringUtils.isNotEmpty(region)) {
-                builder = builder.region(Region.of(region));
-            }
-
-            if (credentials != null) {
-                builder = builder.credentialsProvider(credentials);
-            } else if (!iamProfile.equals(IamAuthConfig.DEFAULT_PROFILE)) {
-                builder = builder.credentialsProvider(ProfileCredentialsProvider.create(iamProfile));
-            }
-
-            NeptuneClient neptune = builder.build();
+            NeptuneClient neptune = neptuneClientSupplier.get();
 
             DescribeDbClustersResponse describeDBClustersResult = neptune
                     .describeDBClusters(DescribeDbClustersRequest.builder().dbClusterIdentifier(clusterId).build());

@@ -49,10 +49,23 @@ public class NeptuneEndpointsInfoLambda implements RequestStreamHandler {
     }
 
     public NeptuneEndpointsInfoLambda(String clusterId, int pollingIntervalSeconds, String suspendedEndpoints) {
+        this(clusterId,
+                ClusterEndpointsRefreshAgent.managementApi(clusterId,
+                        RegionUtils.getCurrentRegionName(),
+                        DefaultCredentialsProvider.create()),
+                pollingIntervalSeconds,
+                suspendedEndpoints);
+    }
 
-        this.refreshAgent = ClusterEndpointsRefreshAgent.managementApi(clusterId,
-                RegionUtils.getCurrentRegionName(),
-                DefaultCredentialsProvider.create());
+    /**
+     * Uses the supplied refresh agent instead of creating one for the cluster. For testing.
+     */
+    NeptuneEndpointsInfoLambda(String clusterId,
+                               ClusterEndpointsRefreshAgent refreshAgent,
+                               int pollingIntervalSeconds,
+                               String suspendedEndpoints) {
+
+        this.refreshAgent = refreshAgent;
         this.neptuneClusterMetadata.set(refreshAgent.getClusterMetadata());
         this.suspendedEndpoints = suspendedEndpoints.toLowerCase();
 

@@ -12,8 +12,13 @@ permissions and limitations under the License.
 
 package org.apache.tinkerpop.gremlin.driver;
 
+import io.netty.handler.codec.http.FullHttpRequest;
+
 import java.lang.reflect.Field;
 import java.util.Collections;
+import java.util.List;
+import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 
 /**
  * Builds the Clusters a {@link GremlinCluster} would create, without connecting, so tests can check the
@@ -34,6 +39,18 @@ public class ClusterSettingsUtil {
 
     public static boolean sslHostnameVerification(Cluster cluster) {
         return cluster.connectionPoolSettings().sslHostnameVerification;
+    }
+
+    /** The contact points configured on a builder, as host:port strings. */
+    public static List<String> contactPoints(Cluster.Builder builder) {
+        return builder.getContactPoints().stream()
+                .map(a -> a.getHostString() + ":" + a.getPort())
+                .collect(Collectors.toList());
+    }
+
+    /** The request interceptor a cluster applies to each request. */
+    public static UnaryOperator<FullHttpRequest> requestInterceptor(Cluster cluster) {
+        return cluster.getRequestInterceptor();
     }
 
     private static ClusterFactory clusterFactory(GremlinCluster gremlinCluster) throws Exception {
