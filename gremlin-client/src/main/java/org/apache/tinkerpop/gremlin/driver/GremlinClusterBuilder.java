@@ -55,10 +55,6 @@ public class GremlinClusterBuilder {
     private long keepAliveInterval = Connection.KEEP_ALIVE_INTERVAL;
     private String channelizer = Channelizer.WebSocketChannelizer.class.getName();
     private boolean enableSsl = false;
-    private String trustCertChainFile = null;
-    private String keyCertChainFile = null;
-    private String keyFile = null;
-    private String keyPassword = null;
     private String keyStore = null;
     private String keyStorePassword = null;
     private String trustStore = null;
@@ -230,17 +226,6 @@ public class GremlinClusterBuilder {
         return this;
     }
 
-    /**
-     * File location for a SSL Certificate Chain to use when SSL is enabled. If this value is not provided and
-     * SSL is enabled, the default {@link TrustManager} will be used.
-     *
-     * @deprecated As of release 3.2.10, replaced by {@link #trustStore} and has no effect in driver configuration
-     */
-    @Deprecated
-    public GremlinClusterBuilder trustCertificateChainFile(final String certificateChainFile) {
-        this.trustCertChainFile = certificateChainFile;
-        return this;
-    }
 
     /**
      * Length of time in milliseconds to wait on an idle connection before sending a keep-alive request. This
@@ -252,38 +237,8 @@ public class GremlinClusterBuilder {
         return this;
     }
 
-    /**
-     * The X.509 certificate chain file in PEM format.
-     *
-     * @deprecated As of release 3.2.10, replaced by {@link #keyStore} and has no effect in driver configuration
-     */
-    @Deprecated
-    public GremlinClusterBuilder keyCertChainFile(final String keyCertChainFile) {
-        this.keyCertChainFile = keyCertChainFile;
-        return this;
-    }
 
-    /**
-     * The PKCS#8 private key file in PEM format.
-     *
-     * @deprecated As of release 3.2.10, replaced by {@link #keyStore} and has no effect in driver configuration
-     */
-    @Deprecated
-    public GremlinClusterBuilder keyFile(final String keyFile) {
-        this.keyFile = keyFile;
-        return this;
-    }
 
-    /**
-     * The password of the {@link #keyFile}, or {@code null} if it's not password-protected.
-     *
-     * @deprecated As of release 3.2.10, replaced by {@link #keyStorePassword} and has no effect in driver configuration
-     */
-    @Deprecated
-    public GremlinClusterBuilder keyPassword(final String keyPassword) {
-        this.keyPassword = keyPassword;
-        return this;
-    }
 
     /**
      * The file location of the private key in JKS or PKCS#12 format.
