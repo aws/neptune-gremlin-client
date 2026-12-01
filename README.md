@@ -4,7 +4,7 @@ A Java Gremlin client for Amazon Neptune that allows you to change the endpoints
 
 The client also provides support for connecting to Neptune via a proxy such as a network or application load balancer, as an alternative to using an endpoint refresh agent and custom endpoint selectors.
 
-See [Migrating from version 1 of the Neptune Gremlin Client](#migrating-from-version-1-of-the-neptune-gremlin-client) if you are migrating an application from version 1.x.x of the Neptune Gremlin Client.
+See [Migrating to version 5 of the Neptune Gremlin Client](#migrating-to-version-5-of-the-neptune-gremlin-client) if you are upgrading an application from version 4.x.x, or [Migrating from version 1 of the Neptune Gremlin Client](#migrating-from-version-1-of-the-neptune-gremlin-client) if you are migrating an application from version 1.x.x.
 
 ## Changes to the build artefacts
 
@@ -82,7 +82,7 @@ Without dependencies:
 <dependency>
     <groupId>software.amazon.neptune</groupId>
     <artifactId>gremlin-client</artifactId>
-    <version>4.0.5</version>
+    <version>5.0.0</version>
 </dependency>
 ```
 
@@ -92,7 +92,7 @@ With dependencies (uber-jar):
 <dependency>
     <groupId>software.amazon.neptune</groupId>
     <artifactId>gremlin-client</artifactId>
-    <version>4.0.5</version>
+    <version>5.0.0</version>
     <classifier>jar-with-dependencies</classifier>
 </dependency>
 ```
@@ -142,6 +142,7 @@ With dependencies (uber-jar):
       - [Force refresh of endpoints when waiting to acquire a connection](#force-refresh-of-endpoints-when-waiting-to-acquire-a-connection)
     - [Transactions](#transactions)
     - [Migrating from version 1 of the Neptune Gremlin Client](#migrating-from-version-1-of-the-neptune-gremlin-client)
+    - [Migrating to version 5 of the Neptune Gremlin Client](#migrating-to-version-5-of-the-neptune-gremlin-client)
   - [Demo](#demo)
     - [CustomSelectorsDemo](#customselectorsdemo)
     - [RefreshAgentDemo](#refreshagentdemo)
@@ -1291,6 +1292,18 @@ The revised version above shows using an AWS Lambda proxy to refresh the endpoin
 ClusterEndpointsRefreshAgent refreshAgent = 
         ClusterEndpointsRefreshAgent.managementApi(clusterId);
 ```
+
+### Migrating to version 5 of the Neptune Gremlin Client
+
+Neptune Gremlin Client 5.x.x is built against Apache TinkerPop `gremlin-driver` 3.8.x (4.x.x is built against 3.7.x). Review the [TinkerPop upgrade documentation](https://tinkerpop.apache.org/docs/current/upgrade/) for changes in the 3.8.x driver that may affect your application.
+
+Version 5.x.x removes the following methods, which were deprecated in 4.x.x:
+
+  - `GremlinClusterBuilder.handshakeInterceptor()` and `NeptuneGremlinClusterBuilder.handshakeInterceptor()`. Use `requestInterceptor()` instead.
+  - `GremlinClusterBuilder.trustCertificateChainFile()`, `keyCertChainFile()`, `keyFile()` and `keyPassword()`. These settings were not passed to the driver and had no effect. Use `trustStore()`, `keyStore()`, `keyStorePassword()` and the related store type and password methods instead.
+  - `DatabaseEndpoint.setEndpoint()` and `NeptuneInstanceMetadata.setEndpoint()`. Use `setAddress()` instead.
+
+Removing `setEndpoint()` also means that version 5.x.x can no longer read endpoint metadata JSON that uses the `endpoint` property, which was renamed `address` in version 2.0.0. If you use a `ClusterEndpointsRefreshAgent` with an AWS Lambda proxy, make sure the `neptune-endpoints-info` AWS Lambda function was deployed from version 2.0.0 or later before you upgrade the client. Otherwise, the refresh agent fails with an `UnrecognizedPropertyException` when it reads the function's response. See [Installing the neptune-endpoints-info AWS Lambda function](#installing-the-neptune-endpoints-info-aws-lambda-function).
 
 ## Demos
  
