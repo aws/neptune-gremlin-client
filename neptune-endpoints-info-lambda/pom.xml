@@ -55,6 +55,8 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
+        <!-- Format of ${maven.build.timestamp}, used for the copyright year in the javadoc. -->
+        <maven.build.timestamp.format>yyyy</maven.build.timestamp.format>
     </properties>
 
     <dependencies>
@@ -141,7 +143,7 @@
                     <encoding>UTF-8</encoding>
                     <sourcepath>${project.build.sourceDirectory}</sourcepath>
                     <bottom>
-                        <![CDATA[<center>Copyright &#169; 2021 Amazon.com. All Rights Reserved.</center>]]>
+                        <![CDATA[<center>Copyright &#169; ${maven.build.timestamp} Amazon.com. All Rights Reserved.</center>]]>
                     </bottom>
                     <additionalOptions>-Xdoclint:none</additionalOptions>
                 </configuration>

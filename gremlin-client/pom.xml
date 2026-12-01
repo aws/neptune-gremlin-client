@@ -21,6 +21,8 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
+        <!-- Format of ${maven.build.timestamp}, used for the copyright year in the javadoc. -->
+        <maven.build.timestamp.format>yyyy</maven.build.timestamp.format>
         <aws.sdk.version>2.59.14</aws.sdk.version>
         <gremlin.driver.version>3.7.8</gremlin.driver.version>
         <jackson.databind.version>2.18.12</jackson.databind.version>
@@ -222,7 +224,7 @@
                     <name>Gremlin Client for Amazon Neptune</name>
                     <encoding>UTF-8</encoding>
                     <bottom>
-                        <![CDATA[<center>Copyright &#169; 2021 Amazon.com. All Rights Reserved.</center>]]>
+                        <![CDATA[<center>Copyright &#169; ${maven.build.timestamp} Amazon.com. All Rights Reserved.</center>]]>
                     </bottom>
                     <additionalOptions>-Xdoclint:none</additionalOptions>
                 </configuration>
