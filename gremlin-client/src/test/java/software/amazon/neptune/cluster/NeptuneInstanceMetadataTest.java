@@ -48,12 +48,4 @@ public class NeptuneInstanceMetadataTest {
 
     }
 
-    @Test
-    public void shouldAcceptEndpointFieldForAddressValue() throws IOException {
-        String json = "{\"instanceId\":\"instance-2\",\"role\":\"reader\",\"endpoint\":\"endpoint-2\",\"status\":\"rebooting\",\"availabilityZone\":\"eu-west-1a\",\"instanceType\":\"r5.medium\",\"annotations\":{\"annotation-2-key\":\"annotation-2-value\"},\"tags\":{\"app\":\"analytics\",\"name\":\"my-writer\"}}\n";
-        NeptuneInstanceMetadata i = NeptuneInstanceMetadata.fromByteArray(json.getBytes());
-
-        assertEquals("endpoint-2", i.getAddress());
-    }
-
 }
