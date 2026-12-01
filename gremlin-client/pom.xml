@@ -192,6 +192,27 @@
                 </configuration>
             </plugin>
 
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.4</version>
+                <configuration>
+                    <!-- Keep tests independent of the developer's AWS environment so that a
+                         region configured locally can't hide failures that occur in CI. -->
+                    <excludedEnvironmentVariables>
+                        <excludedEnvironmentVariable>AWS_REGION</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_DEFAULT_REGION</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_PROFILE</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>AWS_CONFIG_FILE</excludedEnvironmentVariable>
+                        <excludedEnvironmentVariable>SERVICE_REGION</excludedEnvironmentVariable>
+                    </excludedEnvironmentVariables>
+                    <systemPropertyVariables>
+                        <aws.configFile>${project.build.directory}/no-aws-config</aws.configFile>
+                        <aws.disableEc2Metadata>true</aws.disableEc2Metadata>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+
             <!-- Package the javadoc jar. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

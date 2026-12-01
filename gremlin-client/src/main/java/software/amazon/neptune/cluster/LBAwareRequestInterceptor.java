@@ -37,7 +37,9 @@ class LBAwareRequestInterceptor implements RequestInterceptor {
 
     LBAwareRequestInterceptor(IamAuthConfig iamAuthConfig) {
         this.iamAuthConfig = iamAuthConfig;
-        this.serviceRegion = getServiceRegion();
+        // The service region is only needed to sign requests, so only resolve it when IAM auth is
+        // enabled. Resolving it unconditionally fails on hosts with no AWS region configured.
+        this.serviceRegion = iamAuthConfig.enableIamAuth() ? getServiceRegion() : null;
         this.sigV4Signer = createSigV4Signer();
     }
 
