@@ -307,6 +307,8 @@ To suspend a particular endpoint type or specific instance endpoint, change the 
 
 You can also suspend specific instance endpoints using [Amazon Neptune tags](https://docs.aws.amazon.com/neptune/latest/userguide/tagging.html). To suspend a specific instance, attach a tag with the key `neptune:suspended`, and value `true` to the instance. To remove the suspension, delete the tag or set its value to `false`.
 
+Both the `suspended` environment variable and the `neptune:suspended` tag are applied by the Lambda proxy, so they only affect clients whose `ClusterEndpointsRefreshAgent` uses the Lambda proxy. A refresh agent that [queries the Neptune Management API directly](#using-a-clusterendpointsrefreshagent-to-query-the-neptune-management-api-directly) ignores the `neptune:suspended` tag, and the client continues to send requests to the instance.
+
 An endpoint will be considered suspended if it has been tagged as suspended, or if it is included in a group referred to by the `suspended` environment variable, or if it is directly referred to using its endpoint address or instance id in the `suspended` environment variable. For example, if the `suspended` environment variable is set to `all`, and an instance has also been tagged as suspended, it will be considered suspended. If the tag is susequently removed, the instance will still be considered suspended, because it belongs to the `all` group. If an instance is tagged `neptune:suspended` with the value `false`, but its id is included in the `suspended` environment variable, the instance will be suspended. 
 
 You can use this feature to prevent traffic to your cluster while you perform maintenance, upgrade or migration activities. Suspended endpoints apply back pressure in the client, preventing it from sending queries to the database cluster. To manage this back pressure, your application will have to handle an `EndpointsUnavailableException`. This exception can occur in two different places:
@@ -348,6 +350,8 @@ When you use a `ClusterEndpointsRefreshAgent` to query the Neptune Management AP
 When the Neptune Management API experiences a high rate of requests, it starts throttling API calls. If you have a lot of clients frequently polling for endpoint information, your application can very quickly experience throttling (in the form of HTTP 400 throttling exceptions).
 
 Because of this throttling behaviour, if your application uses a lot of concurrent `GremlinClient` and `ClusterEndpointsRefreshAgent` instances, instead of querying the Management API directly, you should [proxy endpoint refresh requests through an AWS Lambda function](#using-an-aws-lambda-proxy-to-retrieve-cluster-topology). The Lambda function can periodically query the Management API and then cache the results on behalf of its clients.
+
+A refresh agent that queries the Neptune Management API directly doesn't support [suspending endpoints](#suspending-endpoints-using-the-aws-lambda-proxy) with the `suspended` environment variable or the `neptune:suspended` tag, both of which are applied by the Lambda proxy.
 
 ### ClusterEndpointsRefreshAgent credentials 
 
