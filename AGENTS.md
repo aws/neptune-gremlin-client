@@ -72,9 +72,11 @@ module pom repeats the project version.
 
 ## Prerequisites
 
-- A JDK matching the `maven.compiler.source` / `maven.compiler.target` in the
-  module poms. `JAVA_HOME` must point at it: the build runs the
-  maven-javadoc-plugin, which uses `JAVA_HOME` to locate `javadoc`.
+- A JDK at or above the `maven.compiler.release` in the module poms. The
+  build compiles for that release, so a newer JDK produces the same bytecode;
+  raising `maven.compiler.release` drops support for users on the older Java.
+  `JAVA_HOME` must point at the JDK: the build runs the maven-javadoc-plugin,
+  which uses `JAVA_HOME` to locate `javadoc`.
 - Maven 3.x.
 
 ## Build
@@ -91,7 +93,8 @@ This builds all three modules in dependency order and runs the unit tests. The
 publishes to Maven Central; do not activate it for local builds.
 
 GitHub Actions (`.github/workflows/build.yml`) runs `mvn clean install` on
-every push and pull request. Keep it passing on both release branches.
+every push and pull request, once per JDK in its matrix. Keep it passing on
+both release branches.
 
 ## Test
 
@@ -101,7 +104,9 @@ Unit tests run automatically as part of the build. To run tests only:
 mvn test
 ```
 
-Tests use JUnit 4 and Mockito and live under each module's `src/test/java`.
+Tests use JUnit Jupiter and Mockito and live under each module's
+`src/test/java`. Surefire loads Mockito as a Java agent (`argLine`), so keep
+that setting in any module that adds Mockito tests.
 
 The surefire configuration in `gremlin-client` removes AWS region, profile and
 config settings from the test environment and disables the EC2 metadata

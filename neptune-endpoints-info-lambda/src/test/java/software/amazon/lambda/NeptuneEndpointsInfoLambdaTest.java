@@ -15,8 +15,8 @@ package software.amazon.lambda;
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import org.apache.tinkerpop.gremlin.driver.Endpoint;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import software.amazon.neptune.cluster.ClusterEndpointsRefreshAgent;
 import software.amazon.neptune.cluster.NeptuneClusterMetadata;
@@ -33,7 +33,10 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -43,7 +46,7 @@ public class NeptuneEndpointsInfoLambdaTest {
     private ClusterEndpointsRefreshAgent refreshAgent;
     private Context context;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         refreshAgent = mock(ClusterEndpointsRefreshAgent.class);
         when(refreshAgent.getClusterMetadata()).thenReturn(clusterMetadata());
@@ -166,9 +169,10 @@ public class NeptuneEndpointsInfoLambdaTest {
                 Arrays.stream(invoke(lambda, "\"ReadReplicas\"").split(",")).sorted().collect(Collectors.toList()));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void shouldRejectUnknownEndpointsType() throws Exception {
-        invoke(lambda("none"), "\"NotAnEndpointsType\"");
+        NeptuneEndpointsInfoLambda lambda = lambda("none");
+        assertThrows(IllegalArgumentException.class, () -> invoke(lambda, "\"NotAnEndpointsType\""));
     }
 
     private NeptuneEndpointsInfoLambda lambda(String suspendedEndpoints) {
@@ -219,11 +223,11 @@ public class NeptuneEndpointsInfoLambdaTest {
     }
 
     private static void assertSuspended(Endpoint endpoint) {
-        assertEquals(endpoint.getAddress(), SuspendedEndpoints.SUSPENDED,
-                endpoint.getAnnotations().get(SuspendedEndpoints.STATE_ANNOTATION));
+        assertEquals(SuspendedEndpoints.SUSPENDED, endpoint.getAnnotations().get(SuspendedEndpoints.STATE_ANNOTATION),
+                endpoint.getAddress());
     }
 
     private static void assertNotSuspended(Endpoint endpoint) {
-        assertNull(endpoint.getAddress(), endpoint.getAnnotations().get(SuspendedEndpoints.STATE_ANNOTATION));
+        assertNull(endpoint.getAnnotations().get(SuspendedEndpoints.STATE_ANNOTATION), endpoint.getAddress());
     }
 }

@@ -12,13 +12,13 @@ permissions and limitations under the License.
 
 package software.amazon.neptune.cluster;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.util.HashMap;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class NeptuneInstanceMetadataTest {
 
@@ -43,7 +43,7 @@ public class NeptuneInstanceMetadataTest {
         NeptuneInstanceMetadata i = NeptuneInstanceMetadata.fromByteArray(json1.getBytes());
         String json2 = i.toJsonString();
 
-        Assert.assertEquals(json2, json1);
+        Assertions.assertEquals(json2, json1);
 
 
     }

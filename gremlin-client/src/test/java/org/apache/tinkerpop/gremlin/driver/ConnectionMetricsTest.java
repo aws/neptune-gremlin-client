@@ -12,12 +12,13 @@ permissions and limitations under the License.
 
 package org.apache.tinkerpop.gremlin.driver;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ConnectionMetricsTest {
 
@@ -44,8 +45,8 @@ public class ConnectionMetricsTest {
         assertEquals(7, metrics.getTotalAttempts());
 
         String description = metrics.toString();
-        assertTrue(description, description.startsWith(
-                "address-1 [total: 7, succeeded: 2, unavailable: 1, closing: 1, dead: 1, npe: 1, nha: 1"));
+        assertTrue(description.startsWith(
+                "address-1 [total: 7, succeeded: 2, unavailable: 1, closing: 1, dead: 1, npe: 1, nha: 1"), description);
     }
 
     @Test
@@ -57,7 +58,7 @@ public class ConnectionMetricsTest {
         metrics.succeeded(System.currentTimeMillis() - 2000);
 
         long min = metrics.getMinTimeToAcquireMillis();
-        assertTrue("min was " + min, min >= 500 && min < 1000);
+        assertTrue(min >= 500 && min < 1000, "min was " + min);
     }
 
     @Test
@@ -76,7 +77,7 @@ public class ConnectionMetricsTest {
         EndpointConnectionMetrics metrics = new EndpointConnectionMetrics("address-1");
 
         assertEquals(0.0, metrics.getAverageTimeToAcquireMillis(), 0.0);
-        assertTrue(metrics.toString(), metrics.toString().contains("avgMillis: 0.00"));
+        assertTrue(metrics.toString().contains("avgMillis: 0.00"), metrics.toString());
     }
 
     @Test

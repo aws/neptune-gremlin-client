@@ -14,7 +14,7 @@ package org.apache.tinkerpop.gremlin.driver;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.tinkerpop.gremlin.driver.exception.NoHostAvailableException;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.net.ConnectException;
 import java.net.ServerSocket;
@@ -26,7 +26,7 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class GremlinClusterTest {
 
@@ -47,9 +47,9 @@ public class GremlinClusterTest {
             gremlinCluster.close();
         }
 
-        assertEquals("parent cluster and one endpoint cluster", 2, created.size());
+        assertEquals(2, created.size(), "parent cluster and one endpoint cluster");
         for (Cluster cluster : created) {
-            assertTrue("cluster left open after a failed connect: " + cluster, cluster.isClosed());
+            assertTrue(cluster.isClosed(), "cluster left open after a failed connect: " + cluster);
         }
         assertNoNewGremlinDriverThreads(threadsBefore);
     }
@@ -76,9 +76,9 @@ public class GremlinClusterTest {
             gremlinCluster.close();
         }
 
-        assertEquals("parent cluster and one endpoint cluster", 2, created.size());
+        assertEquals(2, created.size(), "parent cluster and one endpoint cluster");
         for (Cluster cluster : created) {
-            assertTrue("cluster left open after a failed connect: " + cluster, cluster.isClosed());
+            assertTrue(cluster.isClosed(), "cluster left open after a failed connect: " + cluster);
         }
         assertNoNewGremlinDriverThreads(threadsBefore);
     }
@@ -124,7 +124,7 @@ public class GremlinClusterTest {
             throw new AssertionError("Expected connect to fail against a refused port");
         } catch (NoHostAvailableException e) {
             // The message is only stable while the failure is a plain refused connect.
-            assertTrue("unexpected probe failure: " + e, ExceptionUtils.getRootCause(e) instanceof ConnectException);
+            assertTrue(ExceptionUtils.getRootCause(e) instanceof ConnectException, "unexpected probe failure: " + e);
             return e.getMessage();
         } finally {
             probe.close();
@@ -151,7 +151,7 @@ public class GremlinClusterTest {
             Thread.sleep(100);
             leaked = newThreads(before);
         }
-        assertTrue("gremlin-driver threads leaked: " + leaked, leaked.isEmpty());
+        assertTrue(leaked.isEmpty(), "gremlin-driver threads leaked: " + leaked);
     }
 
     private static Set<Thread> newThreads(Set<Thread> before) {
