@@ -13,8 +13,8 @@ permissions and limitations under the License.
 package software.amazon.neptune.cluster;
 
 import org.apache.tinkerpop.gremlin.driver.EndpointCollection;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
@@ -27,7 +27,12 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -38,7 +43,7 @@ public class GetEndpointsFromNeptuneManagementApiTest {
     private NeptuneClient neptune;
     private GetEndpointsFromNeptuneManagementApi strategy;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         neptune = mock(NeptuneClient.class);
         strategy = new GetEndpointsFromNeptuneManagementApi(CLUSTER_ID, () -> neptune);

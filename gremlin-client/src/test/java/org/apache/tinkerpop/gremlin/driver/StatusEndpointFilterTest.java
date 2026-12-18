@@ -1,7 +1,7 @@
 package org.apache.tinkerpop.gremlin.driver;
 
-import org.junit.Test;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
@@ -28,6 +28,6 @@ public class StatusEndpointFilterTest {
 
         final ApprovalResult result = filter.approveEndpoint(endpoint);
 
-        Assert.assertEquals(expectedResult, result.isApproved());
+        Assertions.assertEquals(expectedResult, result.isApproved());
     }
 }

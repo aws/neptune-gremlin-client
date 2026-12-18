@@ -21,7 +21,7 @@ import org.apache.tinkerpop.gremlin.driver.ClusterSettingsUtil;
 import org.apache.tinkerpop.gremlin.driver.DatabaseEndpoint;
 import org.apache.tinkerpop.gremlin.driver.EndpointCollection;
 import org.apache.tinkerpop.gremlin.driver.RequestInterceptor;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 
@@ -30,7 +30,11 @@ import java.util.Collections;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Loopback addresses are used as endpoints because the driver resolves contact points when they are added.
@@ -108,8 +112,8 @@ public class RequestInterceptorConfiguratorTest {
         assertEquals("127.0.0.1:8182", request.headers().get("Host"));
         String authorization = request.headers().get("Authorization");
         assertNotNull(authorization);
-        assertTrue(authorization, authorization.startsWith("AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/"));
-        assertTrue(authorization, authorization.contains("/us-east-1/neptune-db/aws4_request"));
+        assertTrue(authorization.startsWith("AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/"), authorization);
+        assertTrue(authorization.contains("/us-east-1/neptune-db/aws4_request"), authorization);
     }
 
     @Test

@@ -12,9 +12,9 @@ permissions and limitations under the License.
 
 package org.apache.tinkerpop.gremlin.driver;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class GremlinClusterBuilderTest {
 
@@ -43,8 +43,8 @@ public class GremlinClusterBuilderTest {
             Cluster parent = ClusterSettingsUtil.parentCluster(gremlinCluster);
             Cluster endpoint = ClusterSettingsUtil.endpointCluster(gremlinCluster, "localhost");
             try {
-                assertEquals("parent cluster", expected, ClusterSettingsUtil.sslHostnameVerification(parent));
-                assertEquals("endpoint cluster", expected, ClusterSettingsUtil.sslHostnameVerification(endpoint));
+                assertEquals(expected, ClusterSettingsUtil.sslHostnameVerification(parent), "parent cluster");
+                assertEquals(expected, ClusterSettingsUtil.sslHostnameVerification(endpoint), "endpoint cluster");
             } finally {
                 parent.close();
                 endpoint.close();

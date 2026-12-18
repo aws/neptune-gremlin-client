@@ -15,7 +15,7 @@ package software.amazon.neptune.cluster;
 import org.apache.tinkerpop.gremlin.driver.EndpointCollection;
 import org.apache.tinkerpop.gremlin.driver.GremlinClient;
 import org.apache.tinkerpop.gremlin.driver.RefreshTask;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -28,9 +28,10 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.Mockito.atLeastOnce;
@@ -93,8 +94,8 @@ public class ClusterEndpointsRefreshAgentRestartTest {
         try {
             agent.startPollingNeptuneAPI(tasks, POLLING_DELAY_MILLIS, TimeUnit.MILLISECONDS);
 
-            assertTrue("Agent should poll before being stopped",
-                    polled.get().await(AWAIT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+            assertTrue(polled.get().await(AWAIT_TIMEOUT_SECONDS, TimeUnit.SECONDS),
+                    "Agent should poll before being stopped");
 
             stopAction.stop(agent);
 
@@ -102,8 +103,8 @@ public class ClusterEndpointsRefreshAgentRestartTest {
 
             agent.startPollingNeptuneAPI(tasks, POLLING_DELAY_MILLIS, TimeUnit.MILLISECONDS);
 
-            assertTrue("Agent should resume polling after being restarted",
-                    polled.get().await(AWAIT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+            assertTrue(polled.get().await(AWAIT_TIMEOUT_SECONDS, TimeUnit.SECONDS),
+                    "Agent should resume polling after being restarted");
         } finally {
             agent.stop();
         }
@@ -115,7 +116,7 @@ public class ClusterEndpointsRefreshAgentRestartTest {
      * Waking a stopped agent cannot resume polling, so it must report the problem rather than recreate an
      * executor whose thread would never poll and would outlive the stop.
      */
-    @Test(expected = IllegalStateException.class)
+    @Test
     public void shouldThrowIfAwokenAfterStop() throws Exception {
 
         ClusterEndpointsFetchStrategy strategy = mock(ClusterEndpointsFetchStrategy.class);
@@ -130,7 +131,7 @@ public class ClusterEndpointsRefreshAgentRestartTest {
         agent.startPollingNeptuneAPI(tasks, 1, TimeUnit.SECONDS);
         agent.stop();
 
-        agent.awake();
+        assertThrows(IllegalStateException.class, agent::awake);
     }
 
     @Test
@@ -192,11 +193,11 @@ public class ClusterEndpointsRefreshAgentRestartTest {
         try {
             agent.startPollingNeptuneAPI(tasks, POLLING_DELAY_MILLIS, TimeUnit.MILLISECONDS);
 
-            assertTrue("Agent should be polling before being stopped",
-                    polling.await(AWAIT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+            assertTrue(polling.await(AWAIT_TIMEOUT_SECONDS, TimeUnit.SECONDS),
+                    "Agent should be polling before being stopped");
 
-            assertFalse("stop should report that the polling task did not terminate",
-                    agent.stop(POLLING_DELAY_MILLIS, TimeUnit.MILLISECONDS));
+            assertFalse(agent.stop(POLLING_DELAY_MILLIS, TimeUnit.MILLISECONDS),
+                    "stop should report that the polling task did not terminate");
 
             try {
                 agent.startPollingNeptuneAPI(tasks, POLLING_DELAY_MILLIS, TimeUnit.MILLISECONDS);
@@ -207,8 +208,8 @@ public class ClusterEndpointsRefreshAgentRestartTest {
 
             releasePolling.countDown();
 
-            assertTrue("A subsequent stop should confirm termination once the task has finished",
-                    agent.stop(AWAIT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+            assertTrue(agent.stop(AWAIT_TIMEOUT_SECONDS, TimeUnit.SECONDS),
+                    "A subsequent stop should confirm termination once the task has finished");
 
             // The agent is restartable again now that termination has been confirmed.
             agent.startPollingNeptuneAPI(tasks, POLLING_DELAY_MILLIS, TimeUnit.MILLISECONDS);
@@ -327,7 +328,7 @@ public class ClusterEndpointsRefreshAgentRestartTest {
         }
     }
 
-    @Test(expected = IllegalStateException.class)
+    @Test
     public void shouldThrowIfStartedWhileAlreadyRunning() {
 
         ClusterEndpointsFetchStrategy strategy = mock(ClusterEndpointsFetchStrategy.class);
@@ -341,13 +342,14 @@ public class ClusterEndpointsRefreshAgentRestartTest {
 
         try {
             agent.startPollingNeptuneAPI(tasks, 1, TimeUnit.SECONDS);
-            agent.startPollingNeptuneAPI(tasks, 1, TimeUnit.SECONDS);
+            assertThrows(IllegalStateException.class,
+                    () -> agent.startPollingNeptuneAPI(tasks, 1, TimeUnit.SECONDS));
         } finally {
             agent.stop();
         }
     }
 
-    @Test(expected = IllegalStateException.class)
+    @Test
     public void shouldThrowIfClusterMetadataPollingStartedWhileAlreadyRunning() {
 
         ClusterEndpointsFetchStrategy strategy = mock(ClusterEndpointsFetchStrategy.class);
@@ -358,7 +360,8 @@ public class ClusterEndpointsRefreshAgentRestartTest {
 
         try {
             agent.startPollingNeptuneAPI(onNewClusterMetadata, 1, TimeUnit.SECONDS);
-            agent.startPollingNeptuneAPI(onNewClusterMetadata, 1, TimeUnit.SECONDS);
+            assertThrows(IllegalStateException.class,
+                    () -> agent.startPollingNeptuneAPI(onNewClusterMetadata, 1, TimeUnit.SECONDS));
         } finally {
             agent.stop();
         }

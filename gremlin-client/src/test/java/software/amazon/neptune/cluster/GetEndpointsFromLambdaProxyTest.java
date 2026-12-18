@@ -13,8 +13,8 @@ permissions and limitations under the License.
 package software.amazon.neptune.cluster;
 
 import com.evanlennick.retry4j.exception.RetriesExhaustedException;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.lambda.LambdaClient;
@@ -24,7 +24,10 @@ import software.amazon.awssdk.services.lambda.model.TooManyRequestsException;
 
 import java.util.Arrays;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -35,7 +38,7 @@ public class GetEndpointsFromLambdaProxyTest {
     private LambdaClient lambda;
     private GetEndpointsFromLambdaProxy strategy;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         lambda = mock(LambdaClient.class);
         strategy = new GetEndpointsFromLambdaProxy(LAMBDA_NAME, lambda);
@@ -128,8 +131,8 @@ public class GetEndpointsFromLambdaProxyTest {
             strategy.refreshClusterMetadata();
             fail("Expected IllegalStateException");
         } catch (IllegalStateException e) {
-            assertTrue(e.getMessage(), e.getMessage().contains(LAMBDA_NAME));
-            assertTrue(e.getMessage(), e.getMessage().contains("NeptuneClusterMetadata JSON document"));
+            assertTrue(e.getMessage().contains(LAMBDA_NAME), e.getMessage());
+            assertTrue(e.getMessage().contains("NeptuneClusterMetadata JSON document"), e.getMessage());
         }
     }
 

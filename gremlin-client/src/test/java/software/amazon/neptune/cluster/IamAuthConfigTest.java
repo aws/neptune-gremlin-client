@@ -17,12 +17,12 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 package software.amazon.neptune.cluster;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import software.amazon.neptune.cluster.IamAuthConfig;
 
 import java.util.HashSet;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class IamAuthConfigTest {
 

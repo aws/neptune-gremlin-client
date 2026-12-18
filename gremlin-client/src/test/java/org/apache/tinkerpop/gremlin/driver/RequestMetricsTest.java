@@ -12,7 +12,7 @@ permissions and limitations under the License.
 
 package org.apache.tinkerpop.gremlin.driver;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -21,7 +21,9 @@ import java.util.concurrent.TimeoutException;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class RequestMetricsTest {
 
@@ -68,7 +70,7 @@ public class RequestMetricsTest {
         metrics.update(40, new TimeoutException());
 
         assertEquals(40.0, metrics.getAverageLatencyMillis(), 0.001);
-        assertTrue(metrics.toString(), metrics.toString().contains("avgMillis: 40.00"));
+        assertTrue(metrics.toString().contains("avgMillis: 40.00"), metrics.toString());
     }
 
     @Test
@@ -95,9 +97,9 @@ public class RequestMetricsTest {
         assertEquals(Long.valueOf(1), counts.get(IllegalStateException.class));
 
         String description = metrics.toString();
-        assertTrue(description, description.startsWith("address-1 [succeeded: 0, failed: 3"));
-        assertTrue(description, description.contains("TimeoutException: 2"));
-        assertTrue(description, description.contains("IllegalStateException: 1"));
+        assertTrue(description.startsWith("address-1 [succeeded: 0, failed: 3"), description);
+        assertTrue(description.contains("TimeoutException: 2"), description);
+        assertTrue(description.contains("IllegalStateException: 1"), description);
     }
 
     @Test
